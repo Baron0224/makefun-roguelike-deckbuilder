@@ -1,14 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Cinder Sigil — the entry program for make.fun's best roguelike deckbuilder bounty
+// (Node 22, standard library only). The game itself is this directory's game/ folder:
+// plain static files a desktop browser loads offline — game/index.html plus its ES
+// modules under game/src/ (cards, enemies, map, combat, run, render, input, audio,
+// art, shots, main), no library and no network request. You are the last
+// lantern-bearer climbing a flooded bell-tower: draft ember cards, read enemy
+// intents, and choose your road up 14 branching floors to the Mother of Bells.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// This program hands the entry in. It copies game/ and screenshots/ from beside
+// this file to /output and writes /output/dossier.json — the summary the judge
+// reads — with the vendored make.fun library. The four screenshots are real
+// renders of the game staged by its own ?shot= scenes: 1-cover (a mid-combat
+// hand with energy, intents and Scorch), 2-map (the branching tower), 3-reward
+// (the card draft), 4-boss (the Mother of Bells winding up an attack).
+//
+// Play it locally by serving game/ with any static server, e.g.
+//   python3 -m http.server -d game 8080
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -38,6 +44,13 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+// Entry preflight, printed for the maker's own log: name the cover screenshot the
+// judge sees first, so a misnamed file is caught before submission, not after.
+const shotNames = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((n) => !n.startsWith('.')).sort()
+  : [];
+console.error(`Cinder Sigil entry: ${shotNames.length} screenshot(s), cover ${shotNames[0] ?? '(none)'}`);
+
 try {
   writeFileSync(
     join(out, 'dossier.json'),
